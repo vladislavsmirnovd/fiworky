@@ -1,5 +1,4 @@
 import sqlite3
-import os
 
 
 def create_connect():
@@ -117,8 +116,37 @@ def add_request_condition(request: str, condition: dict, operator="="):
 
 
 # # # # # # # # # CREATE # # # # # # # # #
-def create_user(user_id, name, surname, rights=0):
-    insert("users", [], (user_id, name, surname, rights))
+def create_customer(values):
+    insert("users", ["id", "first_name", "last_name", "email", "phone_number", "description", "company_name", "role"], (
+        values['user_id'],
+        values['first_name'],
+        values['last_name'],
+        values['email'],
+        values['phone_number'],
+        values['description'],
+        values['company_name'],
+        0
+    ))
+
+
+def create_freelancer(values):
+    field = {
+        "Developing": 0,
+        "Design": 1,
+        "Marketing": 2,
+    }
+
+    insert("users", [], (
+        values['user_id'],
+        values['first_name'],
+        values['last_name'],
+        values['email'],
+        values['phone_number'],
+        values['description'],
+        values['company_name'],
+        1,
+        field[values['field']]
+    ))
 
 
 # # # # # # # # # GET # # # # # # # # #
@@ -164,10 +192,16 @@ def _create_database():
             phone_number TEXT NOT NULL,
             description TEXT NOT NULL,
             company_name TEXT,
-            role INTEGER CHECK (role IN (0, 1)) NOT NULL
+            role INTEGER CHECK (role IN (0, 1)) NOT NULL,
+            field INTEGER CHECK (field IN (0, 1, 2))
         );
         """,
         ]
+        # 0 - Customer
+        # 1 - Freelancer
+        # 0 - IT
+        # 1 - Design
+        # 2 - Marketing
 
         for request in requests:
             c.execute(request)
