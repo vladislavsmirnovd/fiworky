@@ -1,2 +1,0 @@
-# fiworky
-sania tankist
