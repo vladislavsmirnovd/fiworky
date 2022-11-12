@@ -1,6 +1,13 @@
 import sqlite3
 
 
+FIELDS = {
+        "Developing": 0,
+        "Design": 1,
+        "Marketing": 2,
+    }
+
+
 def create_connect():
     """Create connection with database"""
     return sqlite3.connect('fiworky.db')
@@ -130,11 +137,6 @@ def create_customer(values):
 
 
 def create_freelancer(values):
-    field = {
-        "Developing": 0,
-        "Design": 1,
-        "Marketing": 2,
-    }
 
     insert("users", [], (
         values['user_id'],
@@ -145,7 +147,18 @@ def create_freelancer(values):
         values['description'],
         values['company_name'],
         1,
-        field[values['field']]
+        FIELDS[values['field']]
+    ))
+
+
+def create_order(values):
+    insert('orders', ['title', 'description', 'field', 'price', 'customer_id', 'status'], (
+        values['title'],
+        values['description'],
+        FIELDS[values['field']],
+        values['price'],
+        values['user_id'],
+        0
     ))
 
 
@@ -161,12 +174,24 @@ def get_users():
 
 
 def get_user(user_id):
-    return select_where('users', ['first_name'], {"id": user_id})
+    return select_where('users', ['first_name', 'role'], {"id": user_id})
+
+
+def get_orders(fields: list, condition: dict):
+    return select_where('orders', fields, condition)
+
+
+def get_order(order_id):
+    return select_where('orders', [], {"rowid": order_id})
 
 
 # # # # # # # # # DELETE # # # # # # # # #
 def delete_user(user_id):
     delete_where("users", {"id": user_id})
+
+
+def delete_order(order_id):
+    delete_where("orders", {"rowid": order_id})
 
 
 # # # # # # # # # UPDATE # # # # # # # # #
@@ -194,6 +219,19 @@ def _create_database():
             company_name TEXT,
             role INTEGER CHECK (role IN (0, 1)) NOT NULL,
             field INTEGER CHECK (field IN (0, 1, 2))
+        );
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS orders (
+            title TEXT NOT NULL,
+            description TEXT NOT NULL,
+            field INTEGER CHECK (field IN (0, 1, 2)) NOT NULL,
+            price TEXT,
+            customer_id INTEGER NOT NULL,
+            freelancer_id INTEGER,
+            status INTEGER CHECK (status IN (0, 1, 2)) NOT NULL,
+            FOREIGN KEY (customer_id) REFERENCES users(id) ON DELETE SET NULL,
+            FOREIGN KEY (freelancer_id) REFERENCES users(id) ON DELETE SET NULL
         );
         """,
         ]

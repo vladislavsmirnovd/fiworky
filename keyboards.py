@@ -14,7 +14,7 @@ def start(is_registered):
 
 def skip():
     """Keyboard for company switch"""
-    markup = types.ReplyKeyboardMarkup()
+    markup = types.ReplyKeyboardMarkup(one_time_keyboard=True, resize_keyboard=True)
     markup.add(types.KeyboardButton('Пропустить'))
     return markup
 
@@ -49,5 +49,39 @@ def freelancer():
     archive_orders = types.KeyboardButton('Архив заказов')
     profile_edit = types.KeyboardButton('Редактировать профиль')
     markup.add(search_order, current_orders, archive_orders, profile_edit)
+
+    return markup
+
+
+def orders(orders_list: list):
+    """Keyboard for orders list"""
+
+    markup = types.InlineKeyboardMarkup()
+
+    for order in orders_list:
+        order_id, order_title = order
+        markup.add(types.InlineKeyboardButton(text=order_title, callback_data=f"order/{order_id}"))
+
+    return markup
+
+
+def manage_order(order_id):
+    """Keyboard for manage order"""
+
+    markup = types.InlineKeyboardMarkup()
+    markup.add(types.InlineKeyboardButton(text='Редактировать заказ', callback_data=f'edit_order/{order_id}'))
+    markup.add(types.InlineKeyboardButton(text='Удалить заказ', callback_data=f'remove_order/{order_id}'))
+
+    return markup
+
+
+def edit_order(order_id):
+    """Keyboard for edit order"""
+
+    markup = types.InlineKeyboardMarkup()
+    markup.add(types.InlineKeyboardButton(text='Название', callback_data=f'edit_order_title/{order_id}'))
+    markup.add(types.InlineKeyboardButton(text='Описание', callback_data=f'edit_order_description/{order_id}'))
+    markup.add(types.InlineKeyboardButton(text='Сфера', callback_data=f'edit_order_scope/{order_id}'))
+    markup.add(types.InlineKeyboardButton(text='Цена', callback_data=f'edit_order_price/{order_id}'))
 
     return markup
