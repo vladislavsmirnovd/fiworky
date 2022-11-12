@@ -52,3 +52,31 @@ def freelancer_keyboard():
     markup.add(search_order, current_orders, archive_orders, profile_edit)
 
     return markup
+
+
+def order_list(list):
+    markup = types.InlineKeyboardMarkup()
+    for i in list:
+        id, name = list(i.items())[0]
+        markup.add(types.InlineKeyboardButton(text=name, callback_data=f'order/{id}'))
+
+    return markup
+
+
+def order_edit():
+    markup = types.InlineKeyboardMarkup()
+    markup.add(types.InlineKeyboardButton(text='Редактировать заказ', callback_data='edit'))
+    markup.add(types.InlineKeyboardButton(text='Удалить заказ', callback_data='remove'))
+
+    return markup
+
+
+def profile_edit():
+    markup = types.InlineKeyboardMarkup()
+    markup.add(types.InlineKeyboardButton(text='Имя', callback_data='firstname'))
+    markup.add(types.InlineKeyboardButton(text='Фамилия', callback_data='lastname'))
+    markup.add(types.InlineKeyboardButton(text='E-mail', callback_data='email'))
+    markup.add(types.InlineKeyboardButton(text='Номер телефона', callback_data='phone'))
+    markup.add(types.InlineKeyboardButton(text='Описание', callback_data='describtion'))
+
+    return markup
