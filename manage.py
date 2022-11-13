@@ -1,5 +1,11 @@
 import sqlite3
-import os
+
+
+FIELDS = {
+        "Developing": 0,
+        "Design": 1,
+        "Marketing": 2,
+    }
 
 
 def create_connect():
@@ -117,23 +123,56 @@ def add_request_condition(request: str, condition: dict, operator="="):
 
 
 # # # # # # # # # CREATE # # # # # # # # #
-def create_user(user_id, name, surname, rights=0):
-    insert("users", [], (user_id, name, surname, rights))
+def create_customer(values):
+    insert("users", ["id", "first_name", "last_name", "email", "phone_number", "description", "company_name", "role"], (
+        values['user_id'],
+        values['first_name'],
+        values['last_name'],
+        values['email'],
+        values['phone_number'],
+        values['description'],
+        values['company_name'],
+        0
+    ))
+
+
+def create_freelancer(values):
+
+    insert("users", [], (
+        values['user_id'],
+        values['first_name'],
+        values['last_name'],
+        values['email'],
+        values['phone_number'],
+        values['description'],
+        values['company_name'],
+        1,
+        FIELDS[values['field']]
+    ))
+
+
+def create_order(values):
+    insert('orders', ['title', 'description', 'field', 'price', 'customer_id', 'status'], (
+        values['title'],
+        values['description'],
+        FIELDS[values['field']],
+        values['price'],
+        values['user_id'],
+        0
+    ))
 
 
 # # # # # # # # # GET # # # # # # # # #
-def get_users():
-    """Get all users from db"""
-    users = dict()
-    for user in select("users", ['id', 'name', "surname"]):
-        key = " ".join([user[1], user[2]])
-        users[key] = user[0]
-
-    return users
+def get_user(fields: list, condition: dict):
+    return select_where('users', fields, condition)
 
 
-def get_user(user_id):
-    return select_where('users', ['first_name'], {"id": user_id})
+def get_orders(fields: list, condition: dict):
+    return select_where('orders', fields, condition)
+
+
+def get_order(order_id):
+    return select_where('orders', [], {"rowid": order_id})
 
 
 # # # # # # # # # DELETE # # # # # # # # #
@@ -141,14 +180,18 @@ def delete_user(user_id):
     delete_where("users", {"id": user_id})
 
 
+def delete_order(order_id):
+    delete_where("orders", {"rowid": order_id})
+
+
 # # # # # # # # # UPDATE # # # # # # # # #
-def update_user_rights(user_id, rights):
+def update_user(user_id, fields):
     """Update user's rights"""
-    update_where('users', {"rights": rights}, {"id": user_id})
+    update_where('users', fields, {"id": user_id})
 
 
-def update(table, new_values, row_id):
-    update_where(table, new_values, {"id": row_id})
+def update(table: str, new_values: dict, row_id: int):
+    update_where(table, new_values, {"rowid": row_id})
 
 
 def _create_database():
@@ -164,10 +207,29 @@ def _create_database():
             phone_number TEXT NOT NULL,
             description TEXT NOT NULL,
             company_name TEXT,
-            role INTEGER CHECK (role IN (0, 1)) NOT NULL
+            role INTEGER CHECK (role IN (0, 1)) NOT NULL,
+            field INTEGER CHECK (field IN (0, 1, 2))
+        );
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS orders (
+            title TEXT NOT NULL,
+            description TEXT NOT NULL,
+            field INTEGER CHECK (field IN (0, 1, 2)) NOT NULL,
+            price TEXT,
+            customer_id INTEGER NOT NULL,
+            freelancer_id INTEGER,
+            status INTEGER CHECK (status IN (0, 1, 2)) NOT NULL,
+            FOREIGN KEY (customer_id) REFERENCES users(id) ON DELETE SET NULL,
+            FOREIGN KEY (freelancer_id) REFERENCES users(id) ON DELETE SET NULL
         );
         """,
         ]
+        # 0 - Customer
+        # 1 - Freelancer
+        # 0 - IT
+        # 1 - Design
+        # 2 - Marketing
 
         for request in requests:
             c.execute(request)
